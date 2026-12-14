@@ -176,4 +176,106 @@
     font-size: 0.9375rem;
     line-height: 1.5;
   }
+
+  /* ---------- Cinematic portrait lighting (--golden: 0..1, --sweep-x: %) ---------- */
+
+  .portrait-stage {
+    --golden: 0;
+    --sweep-x: 0%;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Soft radial amber atmosphere behind upper hair/shoulders only; zero glow below torso. */
+  .portrait-ambient {
+    position: absolute;
+    inset: -24% -28% 8%;
+    z-index: -1;
+    background:
+      radial-gradient(54% 48% at 36% 42%, rgb(251 191 84 / 0.34), transparent 64%),
+      radial-gradient(46% 42% at 70% 56%, rgb(217 119 6 / 0.2), transparent 64%);
+    opacity: calc(var(--golden) * 0.92);
+    transform: scale(calc(0.92 + var(--golden) * 0.08));
+    pointer-events: none;
+  }
+
+  /* Masks the cutout + drop-shadow together so the bottom edge fades cleanly without a glow bar. */
+  .portrait-cutout-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, rgb(0 0 0 / 0.55) 9%, #000 22%);
+    mask-image: linear-gradient(to top, transparent 0%, rgb(0 0 0 / 0.55) 9%, #000 22%);
+  }
+
+  /* Calibrated tonal balance: natural neutral in Hero (0) -> warm editorial depth in About (1). */
+  .portrait-img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter:
+      saturate(calc(0.76 + var(--golden) * 0.32))
+      brightness(calc(0.95 + var(--golden) * 0.08))
+      contrast(calc(1.01 + var(--golden) * 0.04));
+  }
+
+  @media (min-width: 64rem) {
+    .portrait-img {
+      filter:
+        saturate(calc(0.76 + var(--golden) * 0.32))
+        brightness(calc(0.95 + var(--golden) * 0.08))
+        contrast(calc(1.01 + var(--golden) * 0.04))
+        drop-shadow(0 0 18px rgb(245 166 56 / calc(var(--golden) * 0.32)));
+    }
+  }
+
+  /* Alpha-masked rim & key sweep confined strictly to the portrait silhouette, keeping skin natural. */
+  .portrait-rim-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    -webkit-mask-image: var(--portrait-mask, url('/images/jeet-portrait.png'));
+    mask-image: var(--portrait-mask, url('/images/jeet-portrait.png'));
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center bottom;
+    mask-position: center bottom;
+    opacity: calc(var(--golden) * 0.62);
+    mix-blend-mode: screen;
+    background:
+      radial-gradient(48% 54% at 14% 26%, rgb(255 205 110 / 0.58), transparent 54%),
+      radial-gradient(44% 50% at 86% 54%, rgb(255 180 70 / 0.38), transparent 52%),
+      radial-gradient(36% 24% at 48% 6%, rgb(255 215 130 / 0.34), transparent 65%);
+  }
+
+  .portrait-light-sweep {
+    position: absolute;
+    inset: -12%;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(255 220 150 / 0.34) 49%,
+      transparent 68%
+    );
+    transform: translateX(var(--sweep-x));
+    opacity: calc(var(--golden) * 0.72);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-stage--about {
+      --golden: 1;
+      --sweep-x: 10%;
+    }
+    .portrait-stage--hero {
+      --golden: 0;
+      --sweep-x: -20%;
+    }
+  }
 }

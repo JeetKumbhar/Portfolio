@@ -1,15 +1,19 @@
 import { useRef } from 'react'
 import { profile } from '@/data/profile'
 import { useReveal } from '@/hooks/useReveal'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Section } from '@/components/layout/Section'
 import { SectionHeading } from '@/components/layout/SectionHeading'
 import { Placeholder } from '@/components/ui/Placeholder'
 import { Portrait } from '@/components/ui/Portrait'
 
-/** Editorial About: story on the left, portrait on the right, key facts underneath the story. */
+/** Editorial About: story on the left, portrait on the right (tablet/desktop), key facts underneath. */
 export function About() {
-  const { bio, portrait, role, education } = profile
-  const hasBio = bio.length > 0
+  const { bio, mobileBio, portrait, role, education } = profile
+  const isTabletOrDesktop = useMediaQuery('(min-width: 48rem)')
+  const useContinuousPortrait = useMediaQuery('(min-width: 64rem) and (prefers-reduced-motion: no-preference)')
+  const activeBio = !isTabletOrDesktop && mobileBio?.length ? mobileBio : bio
+  const hasBio = activeBio.length > 0
   const sectionRef = useRef(null)
   useReveal(sectionRef)
 
@@ -21,7 +25,7 @@ export function About() {
 
           {hasBio ? (
             <div data-reveal data-reveal-delay="0.05" className="flex max-w-[60ch] flex-col gap-5 text-lg text-ink-muted">
-              {bio.map((paragraph, index) => (
+              {activeBio.map((paragraph, index) => (
                 // The first paragraph is the opening line, so it gets a larger, brighter style.
                 <p key={paragraph} className={index === 0 ? 'text-lead text-ink' : undefined}>
                   {paragraph}
@@ -55,9 +59,19 @@ export function About() {
           </dl>
         </div>
 
-        <div data-reveal data-reveal-delay="0.15" className="md:sticky md:top-28">
-          <Portrait portrait={portrait} />
-        </div>
+        {isTabletOrDesktop &&
+          (useContinuousPortrait && portrait ? (
+            /* Geometric landing slot for the single continuous portrait (never shifted by reveal or sticky). */
+            <div
+              data-about-portrait-slot
+              aria-hidden="true"
+              className="aspect-[4/5] w-full max-w-[27rem] lg:mt-4 lg:justify-self-end"
+            />
+          ) : (
+            <div data-reveal data-reveal-delay="0.15" className="md:sticky md:top-28">
+              <Portrait portrait={portrait} className="w-full max-w-[27rem] md:ml-auto" />
+            </div>
+          ))}
       </div>
     </Section>
   )

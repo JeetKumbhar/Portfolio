@@ -4,9 +4,11 @@ import { links } from '@/data/links'
 import { HERO_ID } from '@/data/navigation'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { heroProgress } from '@/lib/heroProgress'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Container } from '@/components/layout/Container'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { PendingAction } from '@/components/ui/PendingAction'
+import { Portrait } from '@/components/ui/Portrait'
 import { Stars } from '@/components/scene/Stars'
 import { Horizon } from '@/components/scene/Horizon'
 import { HeroVisual } from '@/components/three/HeroVisual'
@@ -27,6 +29,9 @@ export function Hero() {
   const horizonRef = useRef(null)
   const planetRef = useRef(null)
   const [sceneLive, setSceneLive] = useState(false)
+  const isTabletOrDesktop = useMediaQuery('(min-width: 48rem)')
+  const isDesktop = useMediaQuery('(min-width: 64rem)')
+  const useContinuousPortrait = useMediaQuery('(min-width: 64rem) and (prefers-reduced-motion: no-preference)')
 
   useGSAP(
     () => {
@@ -81,7 +86,10 @@ export function Hero() {
       tabIndex={-1}
       className="relative motion-safe:lg:h-[165svh]"
     >
-      <div className="relative isolate flex min-h-svh flex-col overflow-clip [--planet-x:50%] md:[--planet-x:60%] motion-safe:lg:sticky motion-safe:lg:top-0 motion-safe:lg:h-svh lg:[--planet-x:71%]">
+      <div
+        data-hero-stage
+        className="relative isolate flex min-h-svh flex-col overflow-clip [--planet-x:50%] md:[--planet-x:66%] motion-safe:lg:sticky motion-safe:lg:top-0 motion-safe:lg:h-svh lg:[--planet-x:58%]"
+      >
         {/* Decorative scene */}
         <div aria-hidden="true" className="load-fade pointer-events-none absolute inset-0 -z-10 forced-colors:hidden">
           <div ref={starsRef} className="absolute inset-0">
@@ -91,7 +99,7 @@ export function Hero() {
           <HeroVisual
             ref={planetRef}
             onLiveChange={setSceneLive}
-            className="absolute left-(--planet-x) top-[calc(var(--header-h)+0.25rem)] w-[min(98vw,28rem)] -translate-x-1/2 md:top-[calc(var(--header-h)+1.5rem)] md:w-[min(76vw,40rem)] lg:top-[46%] lg:w-[min(48vw,46rem)] lg:-translate-y-1/2"
+            className="absolute left-(--planet-x) top-[calc(var(--header-h)+0.25rem)] w-[min(86vw,22rem)] -translate-x-1/2 md:top-[calc(var(--header-h)+0.5rem)] md:w-[min(56vw,28rem)] lg:top-[32%] lg:w-[min(40vw,38rem)] lg:-translate-y-1/2"
           />
           <div ref={horizonRef} className="absolute inset-x-0 bottom-0 h-[30svh] min-h-44 lg:h-[36svh]">
             <Horizon className="size-full" />
@@ -101,8 +109,46 @@ export function Hero() {
           <div className="grain" />
         </div>
 
-        <Container className="relative mt-auto pb-[clamp(4.5rem,11svh,6.5rem)] pt-[calc(var(--header-h)+15rem)] md:pt-[calc(var(--header-h)+22rem)] lg:pt-[calc(var(--header-h)+3rem)]">
-          <div ref={textRef}>
+        {/* Mobile portrait: sits cleanly between the upper planet and the lower title stack */}
+        {profile.portrait && !isTabletOrDesktop && (
+          <div className="load-rise relative mt-[calc(var(--header-h)+3.5rem)] flex justify-center px-(--gutter) [--d:0.1s]">
+            <Portrait
+              portrait={profile.portrait}
+              variant="hero"
+              className="w-[min(68vw,clamp(12rem,30svh,16rem))]"
+            />
+          </div>
+        )}
+
+        {/* Tablet & desktop portrait placement (bottom-right aligned inside container bounds) */}
+        {profile.portrait && isTabletOrDesktop && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-full max-w-(--container-max) px-(--gutter)">
+            {isDesktop ? (
+              useContinuousPortrait ? (
+                <div
+                  data-hero-portrait-slot
+                  aria-hidden="true"
+                  className="ml-auto aspect-[4/5] w-[min(35vw,56svh,33rem)] xl:mr-2"
+                />
+              ) : (
+                <Portrait
+                  portrait={profile.portrait}
+                  variant="hero"
+                  className="load-rise ml-auto w-[min(35vw,56svh,33rem)] [--d:0.22s] xl:mr-2"
+                />
+              )
+            ) : (
+              <Portrait
+                portrait={profile.portrait}
+                variant="hero"
+                className="load-rise ml-auto w-[clamp(18rem,38vw,23rem)] [--d:0.22s]"
+              />
+            )}
+          </div>
+        )}
+
+        <Container className="relative mt-auto pb-[clamp(2.5rem,7svh,4rem)] pt-3 md:pb-[clamp(4.5rem,11svh,6.5rem)] md:pt-[calc(var(--header-h)+12rem)] lg:pt-[calc(var(--header-h)+3rem)]">
+          <div ref={textRef} className="md:max-w-[54%] lg:max-w-[50%]">
             <h1
               id="hero-title"
               className="load-rise text-display font-[650] uppercase [--d:0.15s] [font-stretch:86%]"
@@ -140,7 +186,7 @@ export function Hero() {
           ref={cueRef}
           href="#about"
           aria-label="Scroll to About"
-          className="load-rise absolute bottom-6 right-(--gutter) hidden min-h-12 flex-col items-center gap-3 px-3 text-sm text-ink-muted transition-colors duration-(--duration-base) hover:text-ink md:flex [--d:0.9s]"
+          className="load-rise absolute bottom-6 left-1/2 hidden min-h-12 -translate-x-1/2 flex-col items-center gap-3 px-3 text-sm text-ink-muted transition-colors duration-(--duration-base) hover:text-ink md:flex [--d:0.9s]"
         >
           Scroll
           <span aria-hidden="true" className="h-10 w-px bg-linear-to-b from-ink-muted to-transparent" />

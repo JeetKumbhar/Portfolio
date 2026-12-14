@@ -6,6 +6,7 @@ import { About } from '@/components/sections/About'
 import { Skills } from '@/components/sections/Skills'
 import { Projects } from '@/components/sections/Projects'
 import { Contact } from '@/components/sections/Contact'
+import { ContinuousPortrait } from '@/components/ui/ContinuousPortrait'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Projects />
         <Contact />
       </main>
+      <ContinuousPortrait />
       <Footer />
     </>
   )
